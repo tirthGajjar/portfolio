@@ -1,49 +1,89 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Intro from '../components/Intro.tsx';
+import JsonLd from '../components/JsonLd.astro';
+import { buildPersonPageGraph } from '../lib/structuredData';
+import Layout from '../layouts/Layout.astro';
+import WavingHand from '../components/WavingHand.astro';
+
+const title = 'Tirth Gajjar · AI Engineer in India';
+const description =
+	'India-based AI engineer building production LLM systems, agents, MCP tools, evals, and end-to-end product infrastructure.';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Layout title={title} description={description}>
+	<JsonLd data={buildPersonPageGraph({ path: '/', title, description })} />
+
+	<section class="py-4 sm:py-12">
+		<h1 class="text-4xl font-bold leading-[1.05] tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-6xl md:text-7xl">
+			Hey, I'm{' '}
+			<span class="underline decoration-amber-400 decoration-4 underline-offset-[6px]">Tirth</span>{' '}
+			<WavingHand />
+		</h1>
+
+		<div class="mt-10 max-w-2xl">
+			<Intro client:load />
+		</div>
+
+		<div class="mt-12 flex flex-wrap items-center gap-3">
+			<a
+				href="/about"
+				class="inline-flex items-center rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:bg-neutral-100 dark:text-neutral-900"
+			>
+				About me →
+			</a>
+			<a
+				href="/work"
+				class="inline-flex items-center rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 transition-all hover:-translate-y-0.5 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+			>
+				Work
+			</a>
+		</div>
+
+		<div
+			class="mt-16 grid gap-10 border-t border-neutral-200 pt-8 dark:border-neutral-800 md:grid-cols-[1.1fr_0.9fr]"
+		>
+			<section aria-labelledby="what-i-ship">
+				<h2
+					id="what-i-ship"
+					class="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-500"
+				>
+					What I ship
+				</h2>
+				<ul class="mt-4 space-y-3 text-neutral-700 dark:text-neutral-300">
+					<li>Production agent systems and LLM features that need to survive real traffic.</li>
+					<li>MCP tools, retrieval pipelines, evals, and fallbacks around model calls.</li>
+					<li>Full-stack product work when the AI is the hard part, not an ornament.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="signal-check">
+				<h2
+					id="signal-check"
+					class="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-500"
+				>
+					Signal check
+				</h2>
+				<dl class="mt-4 space-y-4">
+					<div>
+						<dt class="text-sm font-medium text-neutral-900 dark:text-neutral-100">Base</dt>
+						<dd class="mt-1 text-neutral-600 dark:text-neutral-400">India, working globally.</dd>
+					</div>
+					<div>
+						<dt class="text-sm font-medium text-neutral-900 dark:text-neutral-100">Studio</dt>
+						<dd class="mt-1 text-neutral-600 dark:text-neutral-400">
+							Founder at <a href="https://bigcircle.tech" class="underline">BigCircle</a>.
+						</dd>
+					</div>
+					<div>
+						<dt class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+							Recent systems
+						</dt>
+						<dd class="mt-1 text-neutral-600 dark:text-neutral-400">
+							Nurix, UBIK, Brandiligence, plus earlier work at Gartner and Blueland.
+						</dd>
+					</div>
+				</dl>
+			</section>
+		</div>
+	</section>
+</Layout>

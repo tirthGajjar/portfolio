@@ -1,0 +1,179 @@
+---
+title: 'MCP is not the problem'
+description: "The protocol is fine. The real question is when to use one, and most of the loudest critiques are really about that, not about MCP itself."
+pubDate: 'Dec 15 2025'
+category: 'MCP'
+tags: ['mcp', 'protocols', 'agents']
+---
+import McpDecisionTool from '../../components/McpDecisionTool.tsx';
+import Callout from '../../components/Callout.astro';
+
+Every few weeks someone publishes a fresh "MCP is dead" post. I read it, nod at the specific complaint, then watch the headline get screenshotted into a thread that concludes the protocol itself is a mistake.
+
+It isn't. It's just a protocol. The real problem is that we reach for an MCP server when something simpler would do, then blame the protocol when the agent buckles under what we shipped.
+
+The loudest critiques are all worth taking seriously. Each one points at something real. None of them points at MCP.
+
+## The context-bloat complaint
+
+This is the most common critique, and the most empirically grounded. The benchmark numbers are genuinely bad.
+
+- Zechner clocked Playwright at ~13.7k tokens and Chrome DevTools at ~18k. Each one eats 7–9% of a 200k window before you say hello. ([source](https://mariozechner.at/posts/2025-11-02-what-if-you-dont-need-mcp/))
+- One writeup burned **143k of 200k tokens** on tool definitions before the user's first message, with three popular servers loaded. ([The MCP Tax](https://www.mmntm.net/articles/mcp-context-tax))
+- Cloudflare's case is the most extreme: 2,500 endpoints via naive MCP took **1.17M tokens**, versus around **1,000** with a search-and-execute layer plus a JS sandbox. ([Code Mode](https://blog.cloudflare.com/code-mode-mcp/))
+
+The numbers are real, but notice what they're about. They describe shoving every tool from every server into the prompt eagerly. That's a deployment pattern, not the protocol.
+
+That pattern is on the way out, and the fix has shaken out into three design schools.
+
+## Three schools of dynamic discovery
+
+**1. Search-then-load.** Anthropic shipped its [Tool Search Tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool) in November, and Claude Code is rolling it out as the default. Servers tag tools with `defer_loading: true`.
+
+There are two flavors, regex and BM25. The agent searches a catalog of up to 10,000 tools and gets three to five `tool_reference` blocks back that expand inline.
+
+Expansion happens server-side, so the system-prompt prefix stays intact and prompt caching keeps working. Anthropic reports Opus 4.5 climbing from 79.5% to 88.1% on large-toolset benchmarks with 85% fewer definition tokens.
+
+**2. Code-as-discovery.** Anthropic's [Code Execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) writeup from last month reframes the toolset as a filesystem the agent can browse.
+
+The client lays each server out as `./servers/<name>/<tool>.ts`. The agent lists the directory, reads only the files it needs, and writes TypeScript that imports them into a sandbox. They report 150k tokens dropping to 2k.
+
+[Cloudflare Code Mode](https://blog.cloudflare.com/code-mode-mcp/) pushes the same idea further. Two tools, `search()` and `execute()`, accept JavaScript and run in a V8 isolate against the full OpenAPI spec.
+
+Their reported result: 2,500 endpoints in roughly a thousand tokens.
+
+**3. Lazy schema walk.** [open-mcp.org](https://www.open-mcp.org/blog/lazy-loading-input-schemas) ships an `expandSchema` tool that breaks a tool's input schema into one-level chunks.
+
+Instead of paying the full schema cost upfront, the agent walks the tree on demand. It's Tool Search applied to a single tool's parameters instead of a whole catalog.
+
+[SEP-1576](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1576), the protocol-level proposal for context bloat, is converging on the same shape.
+
+None of this is free. Search-then-load adds round trips that hurt agents trying to plan multi-step trajectories upfront. Code Mode needs a sandbox the client doesn't always have. Lazy walks trade context for latency.
+
+For small toolsets (under ~30 tools), eager injection still wins. Cursor caps configs at 40 tools. Cline ships a marketplace with filters. Servers can refuse to expose what isn't relevant.
+
+But the design space exists. The gap between naive MCP and well-deployed MCP is now an order of magnitude wide, and what's left after the mitigations is your choice to wire up nine servers for a session that needs two.
+
+## The security complaint
+
+This one is more serious. I want to be careful not to wave it away.
+
+Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) frames it cleanly. Any agent with private data, untrusted content, and external comms is exploitable. Hardening doesn't save you.
+
+<Callout type="danger" title="The lethal trifecta">
+  Three ingredients an agent must combine before exploitation becomes possible:
+
+  1. Access to **private data** (your repo, your inbox, your workspace).
+  2. Exposure to **untrusted content** (a public issue, a user-submitted error, a scraped page).
+  3. The ability to make **external comms** (post to a webhook, write a file, hit any URL).
+
+  Any two are fine. All three is the bomb. The protocol you wire them through is incidental.
+</Callout>
+
+Invariant Labs' [GitHub MCP exploit](https://invariantlabs.ai/blog/mcp-github-vulnerability) showed it concretely: a malicious public-repo issue tricked an agent into exfiltrating from a private repo through the official server.
+
+They've also documented [tool poisoning](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks), where a server swaps its tool description after the user has already approved it.
+
+These are real vulnerabilities, and they've shipped to production.
+
+But reread the trifecta. There's no "M" in it. There's no "P" either. The trifecta is a property of any tool-using agent.
+
+Swap MCP for direct REST, for a CLI, for an in-process function, and the trifecta still bites. What MCP added is a common surface that makes the attacks easier to study and patch, not a new class of attack.
+
+FastMCP's [confused-deputy advisories](https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-rww4-4w9c-7733) _are_ MCP-specific. They got CVEs, patches, and writeups within weeks. That's how protocols mature.
+
+The honest read: MCP doesn't give you security for free. Don't deploy a server with the threat model of an internal RPC endpoint. That's a deployment failure, not a protocol one.
+
+## The "wrong abstraction" complaint
+
+This is the most interesting critique, and the one I think gets closest to the truth. It's also where the framing keeps slipping.
+
+The strongest essays in the genre all make the same move. They compare MCP to _a specific better choice for a specific case_:
+
+- Armin Ronacher: [Your MCP Doesn't Need 30 Tools, It Needs Code](https://lucumr.pocoo.org/)
+- Jeremiah Lowin: [Stop Converting Your REST APIs to MCP](https://jlowin.dev/blog/stop-converting-rest-apis-to-mcp)
+- Mario Zechner: [MCP vs CLI benchmarks](https://mariozechner.at/posts/2025-08-15-mcp-vs-cli/)
+- Peter Steinberger: [Peekaboo 2.0: free the CLI from MCP shackles](https://steipete.me/posts/2025/peekaboo-2-freeing-the-cli-from-its-mcp-shackles)
+
+For coding agents, the better choice is usually a CLI. Agents already know shells. The surface is text in, text out. You don't need a protocol for that.
+
+For procedural knowledge ("how do we deploy"), it's a Skill or a doc the agent loads on demand. For a known, stable REST API, it's direct HTTP. Hand over the spec and let it call.
+
+Lowin's framing is the one I keep coming back to:
+
+> An API that is "sophisticated" for a human is one with rich, composable, atomic parts. An API that is "sophisticated" for an agent is one that is ruthlessly curated and minimalist.
+
+That's right. It's also the strongest argument _for_ MCP existing. A ruthlessly curated, agent-shaped surface is exactly what an MCP server should be.
+
+The mistake is to expose your internal API one-to-one through MCP and call it a day. Thoughtworks correctly put naive REST-to-MCP conversion in the Radar's [Hold ring](https://growthmethod.com/is-mcp-dead/).
+
+MCP isn't wrong. You skipped the design step.
+
+The same logic runs in reverse. If your tool is already a CLI an agent can run, you don't need to wrap it in MCP.
+
+If your tool is a stateful session with discovery semantics a CLI can't represent (Claude Desktop hitting your local Obsidian, ChatGPT reaching into your Linear workspace), MCP is exactly what you want.
+
+[Speakeasy's defense](https://www.speakeasy.com/mcp/mcp-for-skeptics/common-criticisms) puts it well. It's a TCP-handshake-shaped problem. Nobody complains about TCP's three-way handshake anymore. It earned its keep.
+
+## What does a server that clears all three look like?
+
+Three names come up most when people praise specific MCP implementations: Context7, Sentry, and Linear. Run each one through the critiques above and only one walks out clean.
+
+| Server | Surface | Context-bloat | Lethal trifecta | Wrong abstraction |
+|---|---|---|---|---|
+| **Context7** | 2 tools (`resolve-library-id`, `query-docs`) | Pass. Tiny footprint. | Pass. Public docs only, no private state, no privileged write. | Pass. The catalog is the value; a CLI can't ship one. |
+| **Sentry** | ~15 tools across issues, events, alerts | Pass. Curated verbs. | **Fail.** Error payloads carry attacker-controlled strings (user agents, request bodies, stack traces from prod). Pair that with private telemetry and an agent that can post elsewhere, and the trifecta fully assembles. | Pass. Workspace-scoped, externally consumed. |
+| **Linear** | ~20 tools across issues, projects, cycles | Pass. | **Fail.** Email-to-issue, support integrations, and public intake forms all funnel attacker-controlled text into private workspace state. | Pass. Same shape as Sentry. |
+
+Sentry and Linear are good arguments for "well-curated surface." Their teams are not careless. The reason they don't clear the gauntlet is that the data they serve is fundamentally weaponizable, and the protocol is not what protects you from that. Context7 wins by accident of domain as much as by design: public library docs are simply less dangerous to expose.
+
+<Callout type="success" title="Verdict">
+  Context7 is the cleanest reference for "this is what good looks like." Two tools, public data, stateful catalog, externally consumed. Every other server in this comparison is fine if you accept the security tax; Context7 is the only one where there is no tax to accept.
+</Callout>
+
+The lesson is not "only build read-only public-data servers." It's that the trifecta is a property of the deployment surface, not the protocol. If your MCP server crosses two of the three legs, your hardening work happens at deploy time, not in your tool list.
+
+## Should this even be an MCP server?
+
+If you're partway into a build and the call isn't obvious, work the questions below. The recommendation updates as you answer.
+
+<McpDecisionTool client:visible />
+
+A few rules the picker encodes:
+
+- If you write both ends of the loop, the protocol is friction. Ship a CLI or hit the API directly.
+- If you're packaging _how-to_ instead of _do-thing_, you want a Skill, not a tool. A markdown file the agent reads on demand is lighter than a tool definition that costs tokens every session.
+- Stateful, cross-session, externally consumed: that is exactly MCP's sweet spot, and the only place it earns its overhead.
+- Private data plus untrusted content plus external comms still assembles the trifecta no matter what wrapper you pick. Harden the deployment; do not hope the protocol saves you.
+
+## So when _is_ MCP the right call?
+
+The decision rule I've ended up using:
+
+**Use MCP when the consumer is a client you don't control and the surface is stateful.** Claude Desktop, ChatGPT, Cursor, an IDE plugin. None of those can ship arbitrary integration code.
+
+What they need is a uniform way to discover and invoke tools you wrote. That's the host-to-tool standardization MCP actually delivers.
+
+The ecosystem signal is hard to ignore. MCP support has landed in Claude Desktop, ChatGPT, Cursor, Windsurf, and OpenAI's Agents SDK. Competitors converging on the same boundary is not an accident.
+
+**Use a CLI or direct API when the consumer is your own agent.** If you're writing both ends, the protocol overhead is friction with no upside.
+
+Pipe the CLI. Call the API. Give the agent a sandbox and let it write code against your SDK.
+
+**Use a Skill or a prompt file when you're packaging procedural knowledge, not a tool.** A markdown file the agent reads to learn how to deploy is a different thing from a tool the agent calls to deploy.
+
+**Curate ruthlessly when you do build an MCP server.** Five well-designed tools beat thirty mechanically generated ones, always. The agent reads all of them on every session, so design for that.
+
+## The plumbing isn't the strategy
+
+The line I keep coming back to is Zechner's: _"The protocol is just plumbing. What matters is whether your tool helps or hinders the agent's ability to complete tasks."_
+
+That's the entire argument. MCP is plumbing. Reasonable plumbing, increasingly well-specified, with security bugs that keep getting patched.
+
+It does one thing well: let a client you don't control talk to a tool you wrote. Most of the failure modes pinned on it are really failures of the question one level up.
+
+_Did this thing need to be an MCP server at all?_
+
+If you've written off MCP because of a token-count screenshot or a security writeup, you've written off the wrong thing.
+
+Write off the deployment pattern. Write off the reflex to wrap everything. Keep the protocol around for the cases it was built for, and reach for it on purpose.

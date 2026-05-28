@@ -1,125 +1,278 @@
-/*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+@import 'tailwindcss';
 
-:root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
-	--black: 15, 18, 25;
-	--gray: 96, 115, 159;
-	--gray-light: 229, 233, 240;
-	--gray-dark: 34, 41, 57;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
-	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-sans:
+		var(--font-outfit), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-mono:
+		var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+		'Liberation Mono', 'Courier New', monospace;
+
+	/* Cool off-white palette */
+	--color-paper: oklch(98.5% 0.002 250);
+	--color-paper-soft: oklch(96% 0.003 250);
+	--color-ink: oklch(20% 0.018 260);
+	--color-ink-soft: oklch(38% 0.012 260);
+	--color-ink-faint: oklch(58% 0.01 260);
+
+	--color-paper-dark: oklch(17% 0.015 250);
+	--color-paper-dark-soft: oklch(22% 0.018 250);
+	--color-ink-dark: oklch(94% 0.012 80);
+	--color-ink-dark-soft: oklch(76% 0.014 60);
+	--color-ink-dark-faint: oklch(56% 0.012 60);
+
+	/* Accent palette — rough-notation friendly */
+	--color-accent-amber: #fbbf24;
+	--color-accent-amber-soft: #fef3c7;
+	--color-accent-emerald: #10b981;
+	--color-accent-emerald-soft: #d1fae5;
+	--color-accent-rose: #fb7185;
+	--color-accent-rose-soft: #fee2e2;
+	--color-accent-sky: #38bdf8;
+	--color-accent-sky-soft: #e0f2fe;
 }
+
+html {
+	color-scheme: light;
+	scroll-behavior: smooth;
+	scroll-padding-top: 6rem;
+	scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+html.dark {
+	color-scheme: dark;
+}
+
 body {
-	font-family: var(--font-atkinson);
-	margin: 0;
-	padding: 0;
-	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
-	background-size: 100% 600px;
-	word-wrap: break-word;
-	overflow-wrap: break-word;
-	color: rgb(var(--gray-dark));
-	font-size: 20px;
-	line-height: 1.7;
+	font-family: var(--font-sans);
+	background-color: var(--color-paper);
+	color: var(--color-ink);
 }
-main {
-	width: 720px;
-	max-width: calc(100% - 2em);
-	margin: auto;
-	padding: 3em 1em;
+
+html.dark body {
+	background-color: var(--color-paper-dark);
+	color: var(--color-ink-dark);
+	background-image: none;
 }
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	margin: 0 0 0.5rem 0;
-	color: rgb(var(--black));
-	line-height: 1.2;
+
+::selection {
+	background-color: var(--color-accent-amber);
+	color: var(--color-ink);
 }
-h1 {
-	font-size: 3.052em;
+
+html.dark ::selection {
+	background-color: var(--color-accent-amber);
+	color: var(--color-ink);
 }
-h2 {
-	font-size: 2.441em;
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+	transition:
+		background-color 300ms ease,
+		color 300ms ease,
+		border-color 300ms ease,
+		fill 300ms ease,
+		stroke 300ms ease;
 }
-h3 {
-	font-size: 1.953em;
+
+/* ---------- Astro View Transitions ---------- */
+
+@keyframes vt-fade-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
 }
-h4 {
-	font-size: 1.563em;
+@keyframes vt-fade-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
 }
-h5 {
-	font-size: 1.25em;
+
+::view-transition-old(root) {
+	animation: vt-fade-out 140ms ease both;
 }
-strong,
-b {
-	font-weight: 700;
+::view-transition-new(root) {
+	animation: vt-fade-in 200ms ease both;
 }
-a {
-	color: var(--accent);
-}
-a:hover {
-	color: var(--accent);
-}
-p {
-	margin-bottom: 1em;
-}
-.prose p {
-	margin-bottom: 2em;
-}
-textarea {
-	width: 100%;
-	font-size: 16px;
-}
-input {
-	font-size: 16px;
-}
-table {
-	width: 100%;
-}
-img {
-	max-width: 100%;
-	height: auto;
-	border-radius: 8px;
-}
-code {
-	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
-	border-radius: 2px;
-}
-pre {
-	padding: 1.5em;
-	border-radius: 8px;
-}
-pre > code {
-	all: unset;
-}
-blockquote {
-	border-left: 4px solid var(--accent);
-	padding: 0 0 0 20px;
-	margin: 0;
-	font-size: 1.333em;
-}
-hr {
-	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
-}
-@media (max-width: 720px) {
-	body {
-		font-size: 18px;
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
 	}
-	main {
-		padding: 1em;
+}
+
+/* ---------- Shiki: dual-theme color piping ---------- */
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes) {
+	color: var(--shiki-light);
+	background-color: var(--shiki-light-bg);
+}
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes) code,
+.prose-content :is(pre.astro-code, pre.astro-code-themes) span {
+	color: var(--shiki-light);
+}
+
+html.dark .prose-content :is(pre.astro-code, pre.astro-code-themes) {
+	color: var(--shiki-dark);
+	background-color: var(--shiki-dark-bg);
+}
+
+html.dark .prose-content :is(pre.astro-code, pre.astro-code-themes) code,
+html.dark .prose-content :is(pre.astro-code, pre.astro-code-themes) span {
+	color: var(--shiki-dark);
+}
+
+/* ---------- Shiki transformer notations ---------- */
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes) code {
+	display: block;
+	width: max-content;
+	min-width: 100%;
+}
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes) .line {
+	display: inline-block;
+	width: 100%;
+}
+
+/* Lines that opt into a row treatment bleed into the pre's 1.25rem padding so
+   the highlight/diff strip reaches the rounded edge. */
+.prose-content
+	:is(pre.astro-code, pre.astro-code-themes)
+	.line:is(.highlighted, .focused, .diff) {
+	width: calc(100% + 2.5rem);
+	margin-inline: -1.25rem;
+	padding-inline: 1.25rem;
+	border-left: 2px solid transparent;
+	box-sizing: border-box;
+}
+
+/* `// [!code highlight]` */
+.prose-content .line.highlighted {
+	background-color: rgb(245 158 11 / 0.12);
+	border-left-color: rgb(245 158 11);
+}
+html.dark .prose-content .line.highlighted {
+	background-color: rgb(252 211 77 / 0.12);
+	border-left-color: rgb(252 211 77);
+}
+
+/* `// [!code ++]` / `// [!code --]` */
+.prose-content .line.diff {
+	position: relative;
+}
+.prose-content .line.diff.add {
+	background-color: rgb(16 185 129 / 0.12);
+	border-left-color: rgb(16 185 129);
+}
+.prose-content .line.diff.add::before {
+	content: '+';
+	position: absolute;
+	left: 0.4rem;
+	color: rgb(16 185 129);
+	font-weight: 600;
+}
+.prose-content .line.diff.remove {
+	background-color: rgb(244 63 94 / 0.12);
+	border-left-color: rgb(244 63 94);
+}
+.prose-content .line.diff.remove::before {
+	content: '−';
+	position: absolute;
+	left: 0.4rem;
+	color: rgb(244 63 94);
+	font-weight: 600;
+}
+
+/* `// [!code focus]` dims unfocused lines; hover restores them. */
+.prose-content :is(pre.astro-code, pre.astro-code-themes).has-focused .line:not(.focused) {
+	opacity: 0.45;
+	filter: blur(0.3px);
+	transition:
+		opacity 200ms ease,
+		filter 200ms ease;
+}
+.prose-content :is(pre.astro-code, pre.astro-code-themes).has-focused:hover .line {
+	opacity: 1;
+	filter: none;
+}
+
+/* `// [!code error]` / `// [!code warning]` */
+.prose-content .line.highlighted.error {
+	background-color: rgb(244 63 94 / 0.14);
+	border-left-color: rgb(244 63 94);
+}
+.prose-content .line.highlighted.warning {
+	background-color: rgb(245 158 11 / 0.14);
+	border-left-color: rgb(245 158 11);
+}
+
+/* `// [!code word:term]` */
+.prose-content .highlighted-word {
+	background-color: rgb(245 158 11 / 0.18);
+	border: 1px solid rgb(245 158 11 / 0.45);
+	border-radius: 0.25rem;
+	padding: 0 0.15rem;
+}
+html.dark .prose-content .highlighted-word {
+	background-color: rgb(252 211 77 / 0.16);
+	border-color: rgb(252 211 77 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prose-content :is(pre.astro-code, pre.astro-code-themes).has-focused .line:not(.focused) {
+		transition: none;
 	}
+}
+
+/* ---------- Scroll fade hints for horizontally-scrolling blocks ---------- */
+/* Tables and <pre> code blocks can overflow horizontally on small screens.
+   When there's hidden content offscreen, fade the corresponding edge so
+   readers know to swipe. Edge state is set by JS via data-scroll-x. */
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes),
+.prose-content table {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(163 163 163 / 0.4) transparent;
+}
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes)[data-scroll-x='start'],
+.prose-content table[data-scroll-x='start'] {
+	mask-image: linear-gradient(to right, black 0, black calc(100% - 28px), transparent 100%);
+	-webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 28px), transparent 100%);
+}
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes)[data-scroll-x='middle'],
+.prose-content table[data-scroll-x='middle'] {
+	mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		black 28px,
+		black calc(100% - 28px),
+		transparent 100%
+	);
+	-webkit-mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		black 28px,
+		black calc(100% - 28px),
+		transparent 100%
+	);
+}
+
+.prose-content :is(pre.astro-code, pre.astro-code-themes)[data-scroll-x='end'],
+.prose-content table[data-scroll-x='end'] {
+	mask-image: linear-gradient(to right, transparent 0, black 28px, black 100%);
+	-webkit-mask-image: linear-gradient(to right, transparent 0, black 28px, black 100%);
 }
 
 .sr-only {
@@ -130,12 +283,7 @@ hr {
 	height: 1px;
 	width: 1px;
 	overflow: hidden;
-	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
-	clip: rect(1px 1px 1px 1px);
-	/* maybe deprecated but we need to support legacy browsers */
 	clip: rect(1px, 1px, 1px, 1px);
-	/* modern browsers, clip-path works inwards from each corner */
 	clip-path: inset(50%);
-	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }

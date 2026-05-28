@@ -1,0 +1,108 @@
+---
+interface Props {
+	/** Optional short label rendered above the note, e.g. "Aside" or "Why". */
+	label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<aside class="sidenote" role="note">
+	{label && <span class="sidenote-label">{label}</span>}
+	<div class="sidenote-body">
+		<slot />
+	</div>
+</aside>
+
+<style>
+	/* Default (narrow): a quiet inline note with a left rule. */
+	.sidenote {
+		display: block;
+		margin: 1.25rem 0;
+		padding: 0.25rem 0 0.25rem 0.875rem;
+		border-left: 2px solid rgb(212 212 212);
+		font-size: 0.875rem;
+		line-height: 1.65;
+		color: rgb(82 82 82);
+	}
+
+	:global(.dark) .sidenote {
+		border-left-color: rgb(64 64 64);
+		color: rgb(163 163 163);
+	}
+
+	.sidenote-label {
+		display: block;
+		margin-bottom: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: rgb(115 115 115);
+	}
+
+	:global(.dark) .sidenote-label {
+		color: rgb(140 140 140);
+	}
+
+	.sidenote-body :global(p) {
+		margin: 0;
+	}
+
+	.sidenote-body :global(p + p) {
+		margin-top: 0.5rem;
+	}
+
+	.sidenote-body :global(a) {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: rgb(212 212 212);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 2px;
+		transition: text-decoration-thickness 150ms ease;
+	}
+
+	.sidenote-body :global(a:hover) {
+		text-decoration-thickness: 2px;
+	}
+
+	.sidenote-body :global(code) {
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		padding: 0.0625rem 0.3125rem;
+		border-radius: 0.25rem;
+		background: rgb(0 0 0 / 0.04);
+	}
+
+	:global(.dark) .sidenote-body :global(code) {
+		background: rgb(255 255 255 / 0.06);
+	}
+
+	/* Wide screen (≥ Tailwind xl, 80rem): float the note into the left gutter.
+	   The article column is centered max-w-3xl, so there's ~16rem of clear margin
+	   to the left at xl. The desktop TOC already lives on the right. */
+	@media (min-width: 80rem) {
+		.sidenote {
+			float: left;
+			clear: left;
+			width: 11rem;
+			margin: 0.35rem 0 1.25rem -13.5rem;
+			padding: 0 0.75rem 0 0;
+			border-left: none;
+			border-right: 2px solid rgb(212 212 212);
+			text-align: right;
+			font-size: 0.8125rem;
+			line-height: 1.55;
+		}
+
+		:global(.dark) .sidenote {
+			border-right-color: rgb(64 64 64);
+			border-left: none;
+		}
+
+		.sidenote-label {
+			margin-bottom: 0.375rem;
+		}
+	}
+</style>

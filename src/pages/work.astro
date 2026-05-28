@@ -1,0 +1,299 @@
+---
+import JsonLd from '../components/JsonLd.astro';
+import { buildPersonPageGraph } from '../lib/structuredData';
+import Layout from '../layouts/Layout.astro';
+
+type Project = {
+	name: string;
+	tag?: string;
+	role: string;
+	when: string;
+	summary: string;
+	stack?: string[];
+	href?: string;
+};
+
+const bigCircleProjects: Project[] = [
+	{
+		name: 'Nurix.ai',
+		tag: 'Anyteam · Accel-backed',
+		role: 'AI Engineering Lead (Contract)',
+		when: '2025',
+		summary:
+			'Cross-platform desktop AI sales companion. Electron client with local Whisper inference for low-latency meeting transcription, plus a cloud STT fallback for resilience. LangChain + LlamaIndex companion with pgvector RAG over product knowledge, competitor intel, and playbooks. Reflection loops, context compression, Langfuse evals.',
+		stack: ['Electron', 'Whisper', 'LangChain', 'LlamaIndex', 'pgvector', 'Langfuse'],
+		href: 'https://www.nurix.ai',
+	},
+	{
+		name: 'UBIK',
+		tag: 'Antler Malaysia-backed',
+		role: 'AI Systems Architect',
+		when: '2025',
+		summary:
+			'Multi-agent workflows for executive operations. MCP-style tool servers (calendar, email, document intelligence), persistent memory, async task graphs with reflection and retries, LitServe + llmlite inference for low-latency streaming.',
+		stack: ['MCP', 'LitServe', 'llmlite', 'Async task graphs'],
+	},
+	{
+		name: 'Brandiligence',
+		role: 'AI + Tech Lead',
+		when: '2022–2024',
+		summary:
+			'Legal-intelligence engine for trademark conflict scoring. RAG over case law and registries, LoRA-fine-tuned embeddings for semantic + phonetic similarity, hybrid retrieval with Pinecone + rerankers, NICE-class mapping, structured evals via Langfuse.',
+		stack: ['RAG', 'LoRA', 'Pinecone', 'Rerankers', 'Langfuse'],
+		href: 'https://www.brandiligence.ai',
+	},
+	{
+		name: 'Mission Sustainability',
+		tag: 'Co-founder',
+		role: 'Fractional CTO',
+		when: '2022–2024',
+		summary:
+			'Sustainability platform aggregating real-time environmental metrics. AWS Lambda + Python pipelines, Electron analytics dashboard, CloudFront delivery. Built and led the engineering team.',
+		stack: ['AWS Lambda', 'Python', 'Electron', 'CloudFront'],
+		href: 'https://missionsustainability.org',
+	},
+	{
+		name: 'Blueland',
+		tag: 'Shark Tank USA',
+		role: 'Tech Lead (Contract)',
+		when: '2022–2024',
+		summary:
+			"Next.js + Shopify storefront. Custom discount-extension framework, checkout migration to Shopify's new extensibility, Core Web Vitals + performance work, Vercel deploys.",
+		stack: ['Next.js', 'Shopify', 'Vercel'],
+		href: 'https://www.blueland.com',
+	},
+	{
+		name: 'Gartner',
+		role: 'Engineering Contractor',
+		when: '2021–2024',
+		summary:
+			'Three-year contract across the BX engineering org. Led the in-house SSR framework → Next.js migration, the GraphQL transition for two major apps (~9 months), and a unified data-fetching strategy across 13 apps. Decommissioned a vulnerable REST endpoint to thwart bot attacks. Contributed to the design-system component library.',
+		stack: ['Next.js', 'GraphQL', 'SSR', 'Design systems'],
+	},
+];
+
+type Role = {
+	company: string;
+	title: string;
+	when: string;
+	summary: string;
+	stack?: string[];
+	href?: string;
+};
+
+const earlierRoles: Role[] = [
+	{
+		company: 'RAx Labs Inc.',
+		title: 'Product Architect / Tech Lead, Core Team',
+		when: '2020–2021',
+		summary:
+			'Built and mentored an 8-engineer team from zero (filtered 500+ applications, ran 100+ interviews). Redesigned the core platform: 25+ services moved to event-driven and serverless on AWS (Lambda + Python, DynamoDB, S3, SQS, SNS, ECS, RDS), IaC via Terraform/Ansible, CI/CD + blue-green deploys across 50+ services. Cost down ~34%, scalability up to four nines.',
+		stack: ['AWS Lambda', 'Python', 'DynamoDB', 'Terraform', 'Ansible'],
+	},
+	{
+		company: 'SalesHandy',
+		title: 'Senior Software Engineer / Team Lead',
+		when: '2018–2019',
+		summary:
+			'Spearheaded a 4-person front-end team; introduced React, Express, and Python-based services to a mixed PHP/Node stack. Shipped read-receipts for the Gmail Chrome extension (drove +30% product adoption). Revamped email-campaign scheduling, 27% drop in support queries.',
+		stack: ['React', 'Express', 'Python', 'Chrome extension'],
+		href: 'https://www.saleshandy.com',
+	},
+	{
+		company: 'MAQ Software',
+		title: 'Technology Research Engineer · Mumbai',
+		when: '2017–2018',
+		summary:
+			'First job out of college. Cleared nine Microsoft certifications in under a year, co-led a 3-engineer tech research team exploring Azure and Power BI. Automated data validation across 20+ teams (5,000+ daily points). Built a Power BI reporting tool that became a MAQ product offering.',
+		stack: ['Azure', 'Power BI'],
+		href: 'https://maqsoftware.com',
+	},
+];
+
+const title = 'Work · Tirth Gajjar';
+const description =
+	'Selected AI systems and engineering work from an India-based AI engineer, spanning BigCircle and partner engagements.';
+---
+
+<Layout
+	title={title}
+	description={description}
+>
+	<JsonLd
+		data={buildPersonPageGraph({
+			path: '/work',
+			title,
+			description,
+			type: 'CollectionPage',
+			breadcrumbs: [
+				{ name: 'Home', path: '/' },
+				{ name: 'Work', path: '/work/' },
+			],
+			itemList: {
+				name: 'Selected AI systems and engineering work',
+				items: bigCircleProjects.map((p) => ({
+					name: p.name,
+					...(p.href ? { url: p.href } : {}),
+					description: p.summary,
+				})),
+			},
+		})}
+	/>
+
+	<section class="py-4 sm:py-8">
+		<h1 class="text-4xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-5xl">
+			<span class="underline decoration-amber-400 decoration-4 underline-offset-[6px]">Work</span>
+		</h1>
+		<p class="mt-3 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400">
+			Almost a decade of shipping products and leading teams. The last few years have been mostly
+			AI systems, built from India through BigCircle and on partner engagements.
+		</p>
+
+		<p class="mt-5">
+			<a
+				href="/Tirth-Gajjar-Resume.pdf"
+				target="_blank"
+				rel="noreferrer"
+				class="inline-flex items-center gap-2 font-medium text-neutral-900 underline decoration-amber-400 decoration-2 underline-offset-4 transition-colors hover:decoration-current dark:text-neutral-100"
+			>
+				Download résumé (PDF)
+				<span class="text-neutral-400" aria-hidden="true">↓</span>
+			</a>
+		</p>
+
+		<!-- BigCircle headline + projects -->
+		<div class="mt-16">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+					<a
+						href="https://bigcircle.tech"
+						class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+						>BigCircle</a
+					>
+				</h2>
+				<span
+					class="font-mono text-sm uppercase tracking-wide text-neutral-500 dark:text-neutral-500"
+					>2022 – Present</span
+				>
+			</div>
+			<p class="mt-2 max-w-2xl text-neutral-700 dark:text-neutral-300">
+				The studio I founded in 2022. The work below is what I've led and shipped through it:
+				production AI systems on products of my own and on partner engagements.
+			</p>
+
+			<h3
+				class="mt-12 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-500"
+			>
+				Projects and partnerships
+			</h3>
+			<ol class="mt-6 space-y-5">
+				{
+					bigCircleProjects.map((p) => (
+						<li class="group relative grid gap-3 md:grid-cols-[88px_1fr] md:gap-6">
+							<div class="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-500 md:pt-6">
+								{p.when}
+							</div>
+							<article class="relative rounded-xl border border-neutral-200/70 bg-white/40 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:bg-white/70 hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)] dark:border-neutral-800/80 dark:bg-neutral-900/30 dark:hover:border-neutral-700 dark:hover:bg-neutral-900/50">
+								<span class="pointer-events-none absolute left-0 top-5 h-7 w-0.5 origin-top scale-y-0 rounded-full bg-amber-400 transition-transform duration-200 group-hover:scale-y-100" />
+								<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+									<div class="flex flex-wrap items-baseline gap-x-2">
+										<h4 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+											{p.href ? (
+												<a
+													href={p.href}
+													target="_blank"
+													rel="noreferrer"
+													class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+												>
+													{p.name}
+													<span class="ml-0.5 text-neutral-400" aria-hidden="true">
+														↗
+													</span>
+												</a>
+											) : (
+												p.name
+											)}
+										</h4>
+										<p class="text-sm text-neutral-600 dark:text-neutral-400">{p.role}</p>
+									</div>
+									{p.tag && (
+										<span class="inline-flex shrink-0 items-center rounded-full border border-neutral-200 bg-neutral-50/80 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-800/60 dark:text-neutral-400">
+											{p.tag}
+										</span>
+									)}
+								</div>
+								<p class="mt-3 text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+									{p.summary}
+								</p>
+								{p.stack && (
+									<ul class="mt-4 flex flex-wrap gap-1.5">
+										{p.stack.map((tech) => (
+											<li class="rounded-md border border-neutral-200/80 bg-neutral-50/60 px-2 py-0.5 font-mono text-[11px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
+												{tech}
+											</li>
+										))}
+									</ul>
+								)}
+							</article>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+
+		<!-- Earlier roles -->
+		<div class="mt-20">
+			<h2 class="text-2xl font-bold text-neutral-900 dark:text-neutral-100">Earlier roles</h2>
+			<p class="mt-2 text-neutral-600 dark:text-neutral-400">Before BigCircle.</p>
+
+			<ol class="mt-8 space-y-5">
+				{
+					earlierRoles.map((role) => (
+						<li class="group relative grid gap-3 md:grid-cols-[88px_1fr] md:gap-6">
+							<div class="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-500 md:pt-6">
+								{role.when}
+							</div>
+							<article class="relative rounded-xl border border-neutral-200/70 bg-white/40 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:bg-white/70 hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)] dark:border-neutral-800/80 dark:bg-neutral-900/30 dark:hover:border-neutral-700 dark:hover:bg-neutral-900/50">
+								<span class="pointer-events-none absolute left-0 top-5 h-7 w-0.5 origin-top scale-y-0 rounded-full bg-amber-400 transition-transform duration-200 group-hover:scale-y-100" />
+								<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+									<div class="flex flex-wrap items-baseline gap-x-2">
+										<h4 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+											{role.href ? (
+												<a
+													href={role.href}
+													target="_blank"
+													rel="noreferrer"
+													class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+												>
+													{role.company}
+													<span class="ml-0.5 text-neutral-400" aria-hidden="true">
+														↗
+													</span>
+												</a>
+											) : (
+												role.company
+											)}
+										</h4>
+										<p class="text-sm text-neutral-600 dark:text-neutral-400">{role.title}</p>
+									</div>
+								</div>
+								<p class="mt-3 text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+									{role.summary}
+								</p>
+								{role.stack && (
+									<ul class="mt-4 flex flex-wrap gap-1.5">
+										{role.stack.map((tech) => (
+											<li class="rounded-md border border-neutral-200/80 bg-neutral-50/60 px-2 py-0.5 font-mono text-[11px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
+												{tech}
+											</li>
+										))}
+									</ul>
+								)}
+							</article>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+</Layout>

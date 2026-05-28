@@ -1,63 +1,196 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { buildPersonPageGraph } from '../lib/structuredData';
+import Layout from '../layouts/Layout.astro';
+
+const title = 'About · Tirth Gajjar';
+const description =
+	'How I think about engineering, the arc that got me here, and what I am focused on now as an AI engineer based in India and working globally.';
+
+const faqs = [
+	{
+		question: 'What do you actually build?',
+		answer:
+			'Production LLM features, agent loops, MCP tool servers, retrieval pipelines, evals, and the product surface around them. The model is rarely the hard part; the system around it usually is.',
+	},
+	{
+		question: 'Where are you based, and who do you work with?',
+		answer:
+			'Based in India and working globally. Most recent engagements have been with US-based AI startups and US-headquartered enterprises, with overlap windows for sync time.',
+	},
+	{
+		question: 'How is this different from a generalist software engineer?',
+		answer:
+			'I came up as a generalist and still operate full-stack when needed. The focus today is the parts of LLM-powered products that most engineering teams undercount: tool design, context engineering, evals, fallbacks, latency and cost shaping, and the infra around model calls.',
+	},
+	{
+		question: 'What stack do you typically work in?',
+		answer:
+			'Python and TypeScript on the model and product side. LangChain, LlamaIndex, MCP, pgvector, Pinecone, LoRA fine-tuning, Langfuse for evals, Next.js or Astro on the product surface, AWS or Cloudflare for the runtime. The stack changes with the problem; the discipline does not.',
+	},
+	{
+		question: 'How do you decide whether an AI feature is shippable?',
+		answer:
+			'A feature is shippable when its evals are honest, its failure modes degrade gracefully, its cost and latency stay inside a budget at the traffic you actually expect, and the product around it is still usable when the model is wrong.',
+	},
+	{
+		question: 'What is the fastest way to figure out fit?',
+		answer:
+			'Read the Work page for shipped systems, skim two posts under Writing, then reach out via LinkedIn or GitHub. A short async exchange almost always tells both sides whether the next call is worth booking.',
+	},
+];
+
+const notForYou = [
+	'You need a thin wrapper around an OpenAI call with no eval or production discipline. A lighter contractor will be cheaper and faster.',
+	'The AI feature is a demo with no traffic plan. A lot of systems engineering is premature at that stage.',
+];
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<Layout title={title} description={description}>
+	<JsonLd
+		data={buildPersonPageGraph({
+			path: '/about',
+			title,
+			description,
+			type: 'AboutPage',
+			breadcrumbs: [
+				{ name: 'Home', path: '/' },
+				{ name: 'About', path: '/about/' },
+			],
+			faqs,
+		})}
+	/>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+	<article class="py-4 sm:py-8">
+		<h1 class="text-4xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-5xl">
+			About <span class="underline decoration-amber-400 decoration-4 underline-offset-[6px]">me</span>
+		</h1>
+		<p class="mt-3 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400">
+			I'm an India-based AI engineer with close to a decade across the stack, now focused on
+			production LLM systems, agents, evals, and tool design.
+		</p>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+		<p class="mt-5 inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+			<span
+				class="inline-block h-2 w-2 rounded-full bg-amber-500"
+				aria-hidden="true"
+			></span>
+			Not actively looking for roles, but open to exciting opportunities.
+		</p>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+		<dl class="mt-10 grid gap-6 border-y border-neutral-200 py-6 dark:border-neutral-800 sm:grid-cols-3">
+			<div>
+				<dt class="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-500">
+					Base
+				</dt>
+				<dd class="mt-2 text-neutral-800 dark:text-neutral-200">India, working globally</dd>
+			</div>
+			<div>
+				<dt class="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-500">
+					Current work
+				</dt>
+				<dd class="mt-2 text-neutral-800 dark:text-neutral-200">Production AI systems</dd>
+			</div>
+			<div>
+				<dt class="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-500">
+					Operating model
+				</dt>
+				<dd class="mt-2 text-neutral-800 dark:text-neutral-200">
+					Fractional CTO or embedded AI engineering lead
+				</dd>
+			</div>
+		</dl>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
+		<div
+			class="mt-10 space-y-6 text-lg text-neutral-700 dark:text-neutral-300 [&_a]:font-medium [&_a]:text-neutral-900 [&_a]:underline [&_a]:decoration-2 [&_a]:underline-offset-4 dark:[&_a]:text-neutral-100"
+		>
+			<p>
+				What's driven most of my career is wanting to build the whole thing. Not just the code,
+				but the product, the system, and the team around it. That instinct is why I went broad
+				before I went deep, why I started a studio, and why AI engineering is where I've been
+				spending most of my time.
+			</p>
+
+			<p>
+				I came up as a full-stack engineer the slow way: shipping production code across
+				frontend, backend, infra, and design before any of the leverage we have today existed.
+				That grounding, in hindsight, calibrates everything I do now. You can tell when an agent
+				is hallucinating a shape that wouldn't survive in production. You know which
+				abstractions are load-bearing and which are decoration. You stop being impressed by
+				demos.
+			</p>
+
+			<p>
+				My read on AI engineering has been the same for a while: the model is rarely the hard
+				part. The hard part is the system around it: its context surface, its tool budget, the
+				evals that catch regressions, the fallbacks that hold when a call fails, the
+				cost-and-latency math that decides whether the feature is shippable at scale. Most
+				production AI breaks in the wild not because the model is wrong, but because nothing
+				around it was built carefully enough to make the model's mistakes recoverable.
+			</p>
+
+			<p>
+				The arc, in shorthand: started in Mumbai at <a href="https://maqsoftware.com">MAQ Software</a>,
+				which gave me my first real exposure to engineering at scale. Moved to{' '}
+				<a href="https://www.saleshandy.com">SalesHandy</a> as a senior engineer and team lead,
+				where I learned to ship product. Then RAx Labs, where I went deep into platform and
+				built an eight-engineer team from scratch. After that I broadened back out as an
+				independent contractor at Gartner, Blueland, and Mission Sustainability.{' '}
+				<a href="https://bigcircle.tech">BigCircle</a> started in 2022 inside that mix, as a
+				place to do AI engineering at the bar I wanted to hold myself to. Most of my work since
+				has anchored there.
+			</p>
+
+			<p>
+				Right now my attention is mostly on agent architectures, eval-driven development, and
+				the systems engineering of shipping LLM-powered products that hold up at scale. The
+				work that pulls me in hardest is the kind where the AI is the hard part of the product,
+				not a feature bolted on. Lately I've been spending most of my time on the unglamorous
+				side: tooling, evals, fallbacks, infrastructure. The work that decides whether a
+				model-powered feature is shippable or just impressive.
+			</p>
+
+			<p>
+				Off the clock, I'm still an engineer at heart. I love tinkering, and I obsess over dev
+				tools, sharper workflows, and small side projects that are way overengineered for what
+				they actually do. Most of them never ship. They keep the craft sharp anyway.
+			</p>
+		</div>
+
+		<section class="mt-16" aria-labelledby="faq">
+			<h2
+				id="faq"
+				class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100"
+			>
+				Frequently asked
+			</h2>
+			<dl class="mt-6 space-y-6">
+				{
+					faqs.map((faq) => (
+						<div>
+							<dt class="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+								{faq.question}
+							</dt>
+							<dd class="mt-2 text-neutral-700 dark:text-neutral-300">{faq.answer}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</section>
+
+		<section class="mt-16" aria-labelledby="not-for-you">
+			<h2
+				id="not-for-you"
+				class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100"
+			>
+				When this is not the right fit
+			</h2>
+			<p class="mt-3 max-w-2xl text-neutral-600 dark:text-neutral-400">
+				The honest version. Skip me if any of the following sound like your situation.
+			</p>
+			<ul class="mt-5 space-y-3 text-neutral-700 dark:text-neutral-300">
+				{notForYou.map((item) => <li>{item}</li>)}
+			</ul>
+		</section>
+	</article>
 </Layout>

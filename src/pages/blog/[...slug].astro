@@ -1,20 +1,82 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { computePostStats } from '../../lib/postStats';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
-}
-type Props = CollectionEntry<'blog'>;
+	const sorted = [...posts].sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	);
 
-const post = Astro.props;
-const { Content } = await render(post);
+	return posts.map((post) => {
+		const index = sorted.findIndex((p) => p.id === post.id);
+		const newer = index > 0 ? sorted[index - 1] : null;
+		const older = index < sorted.length - 1 ? sorted[index + 1] : null;
+
+		const related = sorted
+			.filter(
+				(p) =>
+					p.id !== post.id &&
+					(p.data.category === post.data.category ||
+						p.data.tags?.some((t) => post.data.tags?.includes(t))),
+			)
+			.slice(0, 3)
+			.map((p) => ({
+				slug: p.id,
+				title: p.data.title,
+				description: p.data.description,
+				category: p.data.category,
+			}));
+
+		const adjacent = {
+			newer: newer
+				? { slug: newer.id, title: newer.data.title }
+				: null,
+			older: older
+				? { slug: older.id, title: older.data.title }
+				: null,
+		};
+
+		return {
+			params: { slug: post.id },
+			props: { post, related, adjacent },
+		};
+	});
+}
+
+type RelatedPost = {
+	slug: string;
+	title: string;
+	description: string;
+	category: string;
+};
+
+type AdjacentPost = {
+	newer: { slug: string; title: string } | null;
+	older: { slug: string; title: string } | null;
+};
+
+type Props = {
+	post: CollectionEntry<'blog'>;
+	related: RelatedPost[];
+	adjacent: AdjacentPost;
+};
+
+const { post, related, adjacent } = Astro.props;
+const { Content, headings } = await render(post);
+
+const { minutes: readingMinutes, words } = computePostStats(post.body);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost
+	{...post.data}
+	slug={post.id}
+	headings={headings}
+	readingMinutes={readingMinutes}
+	wordCount={words}
+	related={related}
+	adjacent={adjacent}
+>
 	<Content />
 </BlogPost>

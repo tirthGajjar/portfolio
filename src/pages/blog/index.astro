@@ -1,114 +1,128 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
+import BlogList, { type BlogListPost } from '../../components/BlogList.tsx';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import JsonLd from '../../components/JsonLd.astro';
+import { BLOG_CATEGORIES } from '../../lib/categories';
+import { categoryStyle } from '../../lib/categoryColors';
+import Layout from '../../layouts/Layout.astro';
+import { computePostStats, formatTokens } from '../../lib/postStats';
+import { buildPersonPageGraph } from '../../lib/structuredData';
 
-const posts = (await getCollection('blog')).sort(
+const indexTitle = 'Writing · Tirth Gajjar';
+const indexDescription =
+	'Essays on agent systems, context engineering, MCP, evals, retrieval, and the engineering behind production AI.';
+
+const all = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const featured = all.find((p) => p.data.featured);
+const rest = featured ? all.filter((p) => p.id !== featured.id) : all;
+
+const featuredStats = featured ? computePostStats(featured.body) : null;
+const featuredStyle = featured ? categoryStyle(featured.data.category) : null;
+
+const posts: BlogListPost[] = rest.map((p) => {
+	const { tokens, minutes } = computePostStats(p.body);
+	return {
+		slug: p.id,
+		title: p.data.title,
+		description: p.data.description ?? '',
+		pubDate: p.data.pubDate.toISOString(),
+		category: p.data.category,
+		tags: p.data.tags ?? [],
+		tokens,
+		minutes,
+	};
+});
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
+<Layout title={indexTitle} description={indexDescription}>
+	<JsonLd
+		data={buildPersonPageGraph({
+			path: '/blog',
+			title: indexTitle,
+			description: indexDescription,
+			type: 'CollectionPage',
+			breadcrumbs: [
+				{ name: 'Home', path: '/' },
+				{ name: 'Writing', path: '/blog/' },
+			],
+			itemList: {
+				name: 'Writing',
+				items: all.map((p) => ({
+					name: p.data.title,
+					url: new URL(`/blog/${p.id}/`, 'https://tirth.dev').toString(),
+					description: p.data.description,
+				})),
+			},
+		})}
+	/>
+	<section class="py-4 sm:py-8">
+		<h1
+			class="text-4xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-5xl"
+		>
+			<span class="underline decoration-amber-400 decoration-4 underline-offset-[6px]">Writing</span>
+		</h1>
+		<p class="mt-3 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400">
+			Notes on building agentic systems, engineering teams, and the occasional weekend rabbit hole.
+		</p>
+
+		{
+			all.length === 0 ? (
+				<p class="mt-16 text-neutral-600 dark:text-neutral-400">Nothing published yet.</p>
+			) : (
+				<>
+					{featured && featuredStats && (
+						<article class="mt-14 sm:mt-20">
+							<h2
+								class="text-[2.25rem] font-bold leading-[1.04] tracking-tight text-neutral-900 sm:text-[2.75rem] md:text-[3.25rem] dark:text-neutral-100"
+							>
+								<a
+									href={`/blog/${featured.id}/`}
+									class="bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-300 ease-out hover:bg-[length:100%_2px]"
+									style={`background-image: linear-gradient(currentColor, currentColor);`}
+								>
+									{featured.data.title}
 								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+							</h2>
+							{featured.data.description && (
+								<p class="mt-5 max-w-[42rem] text-lg leading-relaxed text-neutral-700 sm:mt-6 sm:text-xl dark:text-neutral-300">
+									{featured.data.description}
+								</p>
+							)}
+							<div
+								class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-neutral-500 sm:mt-7 dark:text-neutral-500"
+							>
+								<FormattedDate date={featured.data.pubDate} />
+								<span class="text-neutral-300 dark:text-neutral-700" aria-hidden="true">/</span>
+								<span class:list={['inline-flex items-center gap-1.5', featuredStyle?.text]}>
+									<span
+										class:list={['inline-block h-1.5 w-1.5 rounded-full', featuredStyle?.dot]}
+										aria-hidden="true"
+									/>
+									{featured.data.category}
+								</span>
+								<span class="text-neutral-300 dark:text-neutral-700" aria-hidden="true">/</span>
+								<span>
+									~{formatTokens(featuredStats.tokens)} tokens · {featuredStats.minutes} min
+								</span>
+							</div>
+						</article>
+						<hr
+							class="mt-14 border-t border-neutral-200 sm:mt-16 dark:border-neutral-800"
+							aria-hidden="true"
+						/>
+					)}
+
+					<BlogList
+						client:load
+						posts={posts}
+						categories={BLOG_CATEGORIES}
+					/>
+				</>
+			)
+		}
+	</section>
+</Layout>

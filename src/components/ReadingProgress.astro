@@ -1,0 +1,63 @@
+---
+interface Props {
+	/** CSS selector of the element whose scroll progress to track. Defaults to `article`. */
+	target?: string;
+}
+
+const { target = 'article' } = Astro.props;
+---
+
+<div
+	class="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"
+	aria-hidden="true"
+>
+	<div
+		id="reading-progress-bar"
+		class="h-full origin-left scale-x-0 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 will-change-transform"
+		style="transition: transform 120ms linear"
+	>
+	</div>
+</div>
+
+<script is:inline define:vars={{ target }} data-astro-rerun>
+	(() => {
+		const bar = document.getElementById('reading-progress-bar');
+		const article = document.querySelector(target);
+		if (!bar || !article) return;
+
+		let ticking = false;
+
+		const compute = () => {
+			const rect = article.getBoundingClientRect();
+			const articleTop = window.scrollY + rect.top;
+			const articleHeight = article.scrollHeight;
+			const viewportH = window.innerHeight;
+			const start = articleTop;
+			const end = articleTop + articleHeight - viewportH;
+			const range = Math.max(1, end - start);
+			const raw = (window.scrollY - start) / range;
+			const progress = Math.min(1, Math.max(0, raw));
+			bar.style.transform = `scaleX(${progress})`;
+			ticking = false;
+		};
+
+		const onScroll = () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(compute);
+		};
+
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+		compute();
+
+		document.addEventListener(
+			'astro:before-swap',
+			() => {
+				window.removeEventListener('scroll', onScroll);
+				window.removeEventListener('resize', onScroll);
+			},
+			{ once: true },
+		);
+	})();
+</script>

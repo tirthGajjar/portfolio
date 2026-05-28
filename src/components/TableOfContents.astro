@@ -1,0 +1,48 @@
+---
+interface Heading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface Props {
+	headings: Heading[];
+	/** Adds a heading label above the list. Set to false to render bare. */
+	showLabel?: boolean;
+}
+
+const { headings, showLabel = true } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+	items.length > 0 && (
+		<nav aria-label="Table of contents" data-toc class="text-sm">
+			{showLabel && (
+				<p class="mb-3 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+					On this page
+				</p>
+			)}
+			<ul class="relative space-y-px border-l border-neutral-200 dark:border-neutral-800">
+				{items.map((h) => (
+					<li>
+						<a
+							href={`#${h.slug}`}
+							data-toc-link={h.slug}
+							class:list={[
+								'group relative -ml-px block border-l-2 py-1.5 leading-snug',
+								'border-transparent text-neutral-500 transition-[color,border-color,padding] duration-200 ease-out',
+								'hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-100',
+								'data-[active=true]:border-amber-400 data-[active=true]:text-neutral-900 data-[active=true]:font-medium',
+								'dark:data-[active=true]:text-neutral-100',
+								h.depth === 2 ? 'pl-4' : 'pl-7 text-[0.8125rem]',
+							]}
+						>
+							{h.text}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
