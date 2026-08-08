@@ -25,7 +25,7 @@
 		"@types/react-dom": "^19.2.3",
 		"astro": "^6.3.1",
 		"framer-motion": "^12.38.0",
-		"mermaid": "^11.15.0",
+		"mermaid": "^11.16.1",
 		"react": "^19.2.6",
 		"react-dom": "^19.2.6",
 		"react-rough-notation": "^1.0.8",
